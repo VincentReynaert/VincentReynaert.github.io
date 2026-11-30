@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e5c63">
+<title>Écoprescription – prototype mobile first</title>
+<style>
+:root{
+  --bg1:#eef6ef;--bg2:#fbf7ee;--ink:#173c41;--muted:#5b7673;--deep:#0e5c63;--teal:#1b8e8a;
+  --mint:#dcefe6;--light:#f8fbf8;--paper:#fffaf1;--paper-line:#e6ddca;--warm:#efb676;--accent:#d9762d;
+  --foil1:#d7dce2;--foil2:#f3f5f8;--foil3:#c1c9d1;--pill:#fefefe;--pill-border:#cfd4dc;--success:#2d8b65;
+  --shadow:0 14px 42px rgba(11,68,72,.15);--radius:24px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:linear-gradient(180deg,var(--bg1),var(--bg2));min-height:100%}
+body{display:flex;justify-content:center}
+button,input,select{font:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #efb676;outline-offset:3px}
+.hidden{display:none !important}
+.app{width:min(100%,520px);min-height:100dvh;display:flex;flex-direction:column;background:transparent;position:relative}
+.app::before,.app::after{content:"";position:fixed;border-radius:50%;filter:blur(2px);z-index:0;pointer-events:none}
+.app::before{width:220px;height:220px;top:-90px;right:-80px;background:rgba(30,145,132,.10)}
+.app::after{width:260px;height:260px;bottom:-120px;left:-110px;background:rgba(239,182,118,.12)}
+.screen{position:relative;z-index:1;display:flex;flex-direction:column;min-height:100dvh;padding:18px 16px 20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.brand{display:flex;gap:10px;align-items:center}
+.brand-badge{width:40px;height:40px;border-radius:14px;background:linear-gradient(145deg,var(--deep),#1b8e8a);display:grid;place-items:center;box-shadow:0 8px 20px rgba(14,92,99,.2)}
+.brand-badge svg{width:24px;height:24px}
+.brand-text strong{display:block;font-size:1rem;letter-spacing:-.03em}
+.brand-text span{font-size:.68rem;text-transform:uppercase;letter-spacing:.13em;color:#668380;font-weight:800}
+.pill-tag{background:#fff2df;color:#a45b1f;border:1px solid #f1d2aa;padding:7px 12px;border-radius:999px;font-size:.68rem;font-weight:800;letter-spacing:.05em}
+.panel{display:flex;flex-direction:column;gap:16px;flex:1}
+.hero{background:rgba(255,255,255,.58);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.6);border-radius:32px;padding:20px 18px 18px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.hero::after{content:"";position:absolute;inset:auto -40px -40px auto;width:140px;height:140px;background:rgba(215,239,230,.55);border-radius:50%}
+.kicker{display:inline-flex;align-items:center;gap:8px;font-size:.68rem;text-transform:uppercase;letter-spacing:.14em;color:#317c76;font-weight:900}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warm)}
+.title{font-size:clamp(1.95rem,6vw,2.7rem);line-height:1.03;letter-spacing:-.05em;margin:12px 0 10px;color:var(--deep)}
+.lead{margin:0;color:var(--muted);line-height:1.58;font-size:.97rem}
+.hero-flex{display:flex;flex-direction:column;gap:14px;margin-top:16px}
+.box-scene{position:relative;height:220px;display:flex;align-items:center;justify-content:center}
+.medicine-box{width:230px;height:150px;border-radius:20px;background:linear-gradient(150deg,#0e5c63 0 48%,#1b8e8a 48% 100%);box-shadow:0 18px 40px rgba(14,92,99,.25);transform:rotate(-7deg);position:relative;overflow:hidden;animation:floatBox 4.5s ease-in-out infinite}
+.medicine-box::before{content:"";position:absolute;inset:0;opacity:.18;background:repeating-linear-gradient(90deg,transparent 0 18px,rgba(255,255,255,.8) 18px 19px,transparent 19px 36px)}
+.medicine-box::after{content:"";position:absolute;right:14px;top:0;bottom:0;width:18px;background:rgba(255,255,255,.22);transform:skewY(-8deg)}
+.box-title{position:absolute;top:22px;left:20px;color:white;font-weight:900;font-size:1.28rem;line-height:1.02;letter-spacing:.02em}
+.box-sub{position:absolute;top:82px;left:20px;color:#d8f5ea;font-size:.68rem;letter-spacing:.08em;max-width:116px;font-weight:700;text-transform:uppercase}
+.box-pill{position:absolute;left:20px;bottom:18px;width:88px;height:32px;border-radius:999px;border:2px solid rgba(255,255,255,.78);overflow:hidden;transform:rotate(-18deg)}
+.box-pill::before,.box-pill::after{content:"";position:absolute;top:0;bottom:0;width:50%}
+.box-pill::before{left:0;background:#fff8f1}
+.box-pill::after{right:0;background:var(--warm);border-left:2px solid white}
+.box-leaf{position:absolute;right:24px;bottom:16px;color:#d9edaa;font-size:2.9rem;font-family:Georgia,serif}
+.notice-flyer{position:absolute;right:16px;top:10px;width:110px;height:175px;background:#fff7e6;border:1px solid #eadfc2;border-radius:10px;box-shadow:0 10px 24px rgba(38,70,66,.1);transform:rotate(6deg);display:flex;align-items:flex-start;justify-content:center;padding-top:20px;z-index:-1}
+.notice-flyer::before{content:"";width:65px;height:90px;background:repeating-linear-gradient(180deg,transparent 0 11px,#aabeb6 11px 13px,transparent 13px 24px)}
+.guide-bird{position:absolute;left:10px;bottom:0;width:88px;height:88px;animation:bob 3.4s ease-in-out infinite}
+.guide-bird svg{width:100%;height:100%;display:block;filter:drop-shadow(0 6px 10px rgba(0,0,0,.12))}
+.guide-bubble{background:#ffffffd9;border:1px solid #e2ece8;color:#4d6b67;padding:10px 12px;border-radius:16px;border-bottom-left-radius:6px;font-size:.8rem;line-height:1.45;box-shadow:0 10px 25px rgba(27,69,74,.08)}
+.meta-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.meta-card{background:#f2f7f2;border-radius:18px;padding:14px 10px;text-align:center;color:#4f6d68;border:1px solid #e2ece4}
+.meta-card b{display:block;font-size:1.12rem;color:var(--deep);margin-bottom:4px}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{min-height:52px;padding:14px 18px;border-radius:18px;font-weight:850;letter-spacing:-.01em;transition:transform .16s ease, box-shadow .16s ease, background .16s ease}
+.btn:active{transform:translateY(1px) scale(.995)}
+.btn.primary{background:linear-gradient(135deg,var(--deep),var(--teal));color:white;box-shadow:0 10px 22px rgba(14,92,99,.22);flex:1}
+.btn.secondary{background:#eff5f1;color:var(--deep)}
+.btn.ghost{background:transparent;color:var(--deep);border:1px solid #d7e6de}
+.footer-note{margin-top:auto;font-size:.74rem;line-height:1.5;color:#7a8d87;text-align:center;padding:6px 10px 0}
+.card{background:rgba(255,255,255,.68);backdrop-filter:blur(10px);border-radius:30px;border:1px solid rgba(255,255,255,.7);box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:14px}
+.section-title{font-size:1.45rem;line-height:1.1;letter-spacing:-.04em;color:var(--deep);margin:0}
+.small-lead{font-size:.92rem;color:var(--muted);line-height:1.58;margin:0}
+.field-grid{display:grid;gap:14px}
+.field{display:grid;gap:7px}
+label{font-size:.86rem;font-weight:780;color:var(--deep)}
+select{width:100%;min-height:48px;border-radius:15px;border:1px solid #d6e4dd;background:#f9fcfa;padding:12px 14px;color:var(--ink)}
+.progress-wrap{display:grid;gap:10px}
+.progress-top{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.78rem;font-weight:800;color:#647f7b}
+.track{height:10px;border-radius:999px;background:#e5eee8;overflow:hidden}
+.track>div{height:100%;border-radius:999px;background:linear-gradient(90deg,#1f9b92,#a6c88c);transition:width .3s ease}
+.guide-row{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center}
+.guide-mini{width:56px;height:56px}
+.guide-mini svg{width:100%;height:100%}
+.question-stage{display:flex;flex-direction:column;gap:14px}
+.notice-card{background:var(--paper);border:1px solid #eadfc9;border-radius:20px;box-shadow:0 12px 24px rgba(78,74,54,.10);padding:16px 15px 18px;position:relative;overflow:hidden;animation:slideNotice .45s ease}
+.notice-card::before{content:"";position:absolute;left:0;right:0;top:14px;height:1px;background:linear-gradient(90deg,transparent,rgba(208,194,169,.85),transparent)}
+.notice-card::after{content:"";position:absolute;left:22px;top:0;bottom:0;width:1px;background:rgba(232,223,204,.8)}
+.notice-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding-left:14px}
+.notice-badge{display:inline-flex;align-items:center;gap:8px;background:#eef7f0;color:#38786f;border:1px solid #dcebe0;padding:6px 10px;border-radius:999px;font-size:.68rem;font-weight:900;text-transform:uppercase;letter-spacing:.08em}
+.notice-page{font-size:.72rem;color:#8d8b7e;font-weight:800;white-space:nowrap}
+.notice-title{padding:4px 4px 0 14px;font-size:1.33rem;line-height:1.16;letter-spacing:-.04em;color:var(--deep);margin:0}
+.notice-sub{padding:0 4px 0 14px;margin:8px 0 0;color:#5e766f;font-size:.92rem;line-height:1.55}
+.notice-tip{padding:12px 0 0 14px;color:#7c8a83;font-size:.76rem;text-transform:uppercase;letter-spacing:.09em;font-weight:800}
+.notice-deco{position:absolute;right:-14px;bottom:-16px;width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(39,132,125,.22),rgba(39,132,125,0) 68%)}
+.blister-block{display:grid;gap:12px}
+.blister-caption{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.78rem;color:#6f817e;font-weight:800;padding:0 2px}
+.blister{background:linear-gradient(165deg,var(--foil2),var(--foil1) 60%,var(--foil3));border-radius:28px;padding:16px 14px 18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 10px 22px rgba(87,101,119,.15);border:1px solid #cad3db;position:relative;overflow:hidden}
+.blister::before{content:"";position:absolute;inset:0;opacity:.42;background:radial-gradient(circle at 18% 22%,rgba(255,255,255,.8) 0 3px,transparent 3px),radial-gradient(circle at 65% 18%,rgba(255,255,255,.7) 0 2px,transparent 2px),linear-gradient(135deg,rgba(255,255,255,.2),transparent 45%)}
+.alveoli{display:grid;grid-template-columns:repeat(2, minmax(0,1fr));gap:12px;position:relative;z-index:1}
+.alveole{position:relative;border-radius:22px;min-height:112px;padding:10px;background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,.18));box-shadow:inset 0 0 0 1px rgba(255,255,255,.65)}
+.alveole-btn{width:100%;height:100%;display:flex;align-items:center;justify-content:center;text-align:center;padding:18px 14px;border-radius:18px;background:radial-gradient(circle at 35% 25%,#ffffff 0,#f6f8fb 38%,#e5e9ef 72%,#d8dee6 100%);border:1px solid var(--pill-border);box-shadow:inset 0 4px 8px rgba(255,255,255,.75), inset 0 -7px 10px rgba(162,173,185,.25),0 8px 15px rgba(125,134,144,.17);font-weight:800;line-height:1.33;color:#37535a;transition:transform .16s ease, box-shadow .16s ease, background .16s ease}
+.alveole-btn small{display:block;font-size:.68rem;color:#7a8b91;font-weight:800;margin-top:6px;text-transform:uppercase;letter-spacing:.08em}
+.alveole-btn:hover{transform:translateY(-1px)}
+.alveole-btn.selected{background:radial-gradient(circle at 35% 25%,#fbfff6 0,#e6f6e5 35%,#cfe7d0 72%,#b8d7b9 100%);color:#194d46;box-shadow:inset 0 4px 8px rgba(255,255,255,.7), inset 0 -7px 10px rgba(121,168,131,.26),0 4px 10px rgba(77,117,86,.18);transform:translateY(3px) scale(.985)}
+.alveole-btn.disabled{opacity:.55}
+.feedback-card{background:#f4f8f4;border:1px solid #dce9df;border-radius:18px;padding:14px 14px 16px;box-shadow:0 8px 18px rgba(31,65,52,.05);animation:fadePop .3s ease}
+.feedback-head{display:flex;gap:10px;align-items:flex-start}
+.feedback-icon{width:38px;height:38px;border-radius:14px;display:grid;place-items:center;background:#dcf0e1;color:#216a53;font-weight:900;flex-shrink:0}
+.feedback-title{margin:2px 0 0;font-size:1rem;letter-spacing:-.03em;color:var(--deep)}
+.feedback-card p{margin:8px 0 0;color:#526f6a;line-height:1.58;font-size:.9rem}
+.feedback-card a{color:#1a6f6f;text-decoration:none;border-bottom:1px solid rgba(26,111,111,.25)}
+.bottom-actions{display:flex;gap:10px;flex-wrap:wrap}
+.bottom-actions .btn{flex:1}
+.result-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#f1f7f2;border:1px solid #e0ebe1;border-radius:18px;padding:14px}
+.stat strong{display:block;font-size:1.5rem;letter-spacing:-.05em;color:var(--deep)}
+.stat span{font-size:.8rem;color:#68817a}
+.result-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.result-list li{background:#fbfcf8;border:1px solid #e7eee9;border-radius:16px;padding:13px 14px;color:#41625e}
+.result-list b{display:block;color:var(--deep);margin-bottom:4px}
+.result-note{background:#fff6ea;border:1px solid #f2dcc0;border-radius:18px;padding:14px;color:#7f6437;font-size:.88rem;line-height:1.55}
+.micro{font-size:.76rem;color:#7b8d88;line-height:1.5}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes floatBox{0%,100%{transform:rotate(-7deg) translateY(0)}50%{transform:rotate(-4deg) translateY(-8px)}}
+@keyframes slideNotice{0%{opacity:0;transform:translateY(18px) scale(.98)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadePop{0%{opacity:0;transform:translateY(12px)}100%{opacity:1;transform:none}}
+@media (min-width:700px){
+  body{padding:18px}
+  .app{width:min(100%,920px)}
+  .screen{padding:24px}
+  .hero-flex{display:grid;grid-template-columns:1.05fr .95fr;align-items:center}
+  .field-grid{grid-template-columns:1fr 1fr}
+  .question-layout{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+  .blister{padding:18px}
+  .alveoli.cols-1{grid-template-columns:1fr}
+  .alveoli.cols-3{grid-template-columns:repeat(3,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="screen" id="screen"></div>
+</div>
+<script>
+(() => {
+  const PDF = '/mnt/data/fiches-transition-eco-pratique-pro-v12_VF.pdf';
+  const STORAGE_KEY = 'ecoprescription-mobile-first-v1';
+  const AGE_RANGES = ['Moins de 30 ans','30-39 ans','40-49 ans','50-59 ans','60 ans et plus','Préfère ne pas répondre'];
+  const GENDERS = ['Femme','Homme','Autre / non binaire','Préfère ne pas répondre'];
+  const QUESTIONS = [
+    {id:'Q1', theme:'Impact environnemental', kind:'choice', page:1, title:'Pensez-vous que les prescriptions médicamenteuses peuvent avoir un impact écologique ?', sub:'L’objectif est ici de sonder votre représentation globale.', options:[
+      {value:'oui',label:'Oui',hint:'elles ont un impact'},
+      {value:'non',label:'Non',hint:'pas vraiment'},
+      {value:'ne_sait_pas',label:'Je ne sais pas',hint:'j’hésite'}], feedbackTitle:'Les prescriptions peuvent avoir un impact.', feedback:'La production, le transport, l’usage et la fin de vie des médicaments et dispositifs médicaux participent à leur empreinte environnementale. Cela n’efface jamais la priorité clinique, mais cela justifie une réflexion sur la pertinence et le bon usage.', correct:'oui', badge:'Connaissance'},
+    {id:'Q2', theme:'Prévention', kind:'choice', page:2, title:'Promouvoir la vaccination a, de manière générale, un impact écologique plutôt…', sub:'Répondez selon ce qui vous semble le plus juste à l’échelle de la santé publique.', options:[
+      {value:'positif',label:'Positif',hint:'prévenir plutôt que traiter'},
+      {value:'negatif',label:'Négatif',hint:'cela consomme des ressources'},
+      {value:'ne_sait_pas',label:'Je ne sais pas',hint:'j’hésite'}], feedbackTitle:'La prévention peut aussi être une stratégie écologique.', feedback:'En évitant certaines maladies, la vaccination contribue à réduire des soins, déplacements, traitements et hospitalisations ultérieurs. Elle est donc généralement considérée comme favorable d’un point de vue environnemental, en plus de son intérêt sanitaire.', correct:'positif', badge:'Connaissance'},
+    {id:'Q3', theme:'Pratiques déclarées', kind:'frequency', page:2, title:'Quand cela est cliniquement pertinent, réévaluez-vous la nécessité de renouveler un traitement déjà disponible au domicile du patient ?', sub:'Exemple : vérifier les stocks restants avant de renouveler à l’identique.', options:'frequency', feedbackTitle:'Réévaluer avant de renouveler peut limiter le gaspillage.', feedback:'S’assurer que le patient dispose déjà d’une quantité suffisante peut éviter des délivrances inutiles. Cette logique s’inscrit dans le bon usage des produits de santé.', badge:'Ma pratique'},
+    {id:'Q4', theme:'Prescription non médicamenteuse', kind:'choice', page:3, title:'Une prescription non médicamenteuse peut inclure…', sub:'Choisissez la proposition qui correspond le mieux à l’esprit de la fiche.', options:[
+      {value:'atelier',label:'Des ateliers d’éducation thérapeutique, de l’activité physique ou du temps en nature',hint:'des solutions non médicamenteuses'},
+      {value:'otc',label:'Des médicaments en vente libre sans autre accompagnement',hint:'une délivrance simple'},
+      {value:'papier',label:'Uniquement le fait d’imprimer moins d’ordonnances',hint:'une action administrative'}], feedbackTitle:'L’éco-prescription ne se résume pas au médicament.', feedback:'La fiche met en avant la pertinence de solutions non médicamenteuses lorsqu’elles sont adaptées : activité physique, prévention, accompagnement éducatif, temps passé dans la nature ou autres approches non pharmacologiques.', correct:'atelier', badge:'Connaissance'},
+    {id:'Q5', theme:'Bon usage', kind:'frequency', page:3, title:'Dans votre pratique, encouragez-vous le retour des médicaments non utilisés vers la filière adaptée (par exemple la pharmacie) ?', sub:'Cette question porte sur l’information donnée au patient.', options:'frequency', feedbackTitle:'Informer le patient sur la bonne filière reste utile.', feedback:'Le retour des médicaments non utilisés permet d’éviter le stockage inutile au domicile et les éliminations inadaptées. C’est une action simple de sensibilisation.', badge:'Ma pratique'},
+    {id:'Q6', theme:'Galénique', kind:'choice', page:4, title:'Pour limiter l’impact écologique, lorsqu’il n’y a pas d’enjeu clinique particulier, il est généralement préférable de prescrire du paracétamol 1 g…', sub:'Choisissez l’option la plus proche des recommandations mentionnées dans ton document de travail.', options:[
+      {value:'comprime',label:'En comprimé',hint:'forme simple'},
+      {value:'solution',label:'En solution buvable',hint:'forme liquide'},
+      {value:'aucune',label:'Aucune différence',hint:'impact identique'}], feedbackTitle:'La forme galénique peut faire varier l’impact.', feedback:'À indication identique et en l’absence de contrainte clinique particulière, les formes les plus simples peuvent être préférables du point de vue environnemental. La fiche citait ici l’exemple du comprimé.', correct:'comprime', badge:'Connaissance'},
+    {id:'Q7', theme:'Coordination', kind:'frequency', page:5, title:'Prenez-vous en compte les dispositifs médicaux déjà disponibles avant une nouvelle prescription ou un renouvellement ?', sub:'Exemples : consommables, petits matériels, orthèses, matériel de suivi.', options:'frequency', feedbackTitle:'Vérifier l’existant évite des prescriptions redondantes.', feedback:'Une vérification rapide permet de mieux ajuster les besoins réels, tout en gardant au centre la sécurité et l’efficacité de la prise en charge.', badge:'Ma pratique'},
+    {id:'Q8', theme:'Examens complémentaires', kind:'frequency', page:5, title:'Avant de prescrire un examen complémentaire, vérifiez-vous si un résultat récent et exploitable existe déjà ?', sub:'La question vise la pertinence et la répétition évitable.', options:'frequency', feedbackTitle:'La pertinence des examens fait partie de l’éco-soin.', feedback:'Limiter les examens redondants ou peu pertinents peut réduire les impacts inutiles, tout en améliorant la cohérence du parcours de soins.', badge:'Ma pratique'},
+    {id:'Q9', theme:'Ordonnance verte', kind:'choice', page:4, title:'L’ordonnance verte vise surtout à favoriser…', sub:'Choisissez la proposition qui correspond le mieux au concept.', options:[
+      {value:'mesures_non_med',label:'Des mesures ou prescriptions favorables à la santé et à l’environnement',hint:'prévention et alternatives'},
+      {value:'moins_papier',label:'Le simple fait d’utiliser moins de papier',hint:'sobriété administrative'},
+      {value:'grossesse',label:'Une alimentation saine pendant la grossesse uniquement',hint:'cas très spécifique'}], feedbackTitle:'L’ordonnance verte s’inscrit dans une logique large de prévention.', feedback:'L’idée est de promouvoir des mesures bénéfiques pour la santé, souvent non médicamenteuses, pouvant également présenter un intérêt écologique.', correct:'mesures_non_med', badge:'Connaissance'},
+    {id:'Q10', theme:'Échanges avec le patient', kind:'frequency', page:6, title:'Abordez-vous avec les patients la possibilité d’alternatives non médicamenteuses quand elles sont réalistes et appropriées ?', sub:'Cette question porte sur la discussion clinique et l’accompagnement.', options:'frequency', feedbackTitle:'Le dialogue clinique reste central.', feedback:'L’approche écoresponsable ne consiste pas à « moins soigner », mais à envisager les options les plus pertinentes, y compris non médicamenteuses, lorsque cela est approprié.', badge:'Ma pratique'}
+  ];
+  const FREQUENCY = [
+    {value:'toujours',label:'Toujours ou presque',hint:'pratique régulière'},
+    {value:'souvent',label:'Souvent',hint:'assez fréquent'},
+    {value:'parfois',label:'Parfois',hint:'variable'},
+    {value:'rarement',label:'Rarement',hint:'ponctuel'},
+    {value:'jamais',label:'Jamais',hint:'pas dans ma pratique'},
+    {value:'na',label:'Non applicable',hint:'ne me concerne pas'}
+  ];
+
+  const defaultState = () => ({stage:'intro', idx:0, showFeedback:false, profile:{profession:'',exercice:'',ageRange:'',gender:''}, answers:{}});
+  let state = load();
+
+  function load(){ try{return {...defaultState(), ...JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')}} catch(e){return defaultState()} }
+  function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  function esc(s){ return String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  function pct(){ return Math.round((Object.keys(state.answers).length/QUESTIONS.length)*100); }
+  function header(tag='Prototype mobile first'){ return `
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">${leafIcon()}</div>
+        <div class="brand-text"><span>Questionnaire URPS</span><strong>Écoprescription</strong></div>
+      </div>
+      <div class="pill-tag">${tag}</div>
+    </div>`; }
+
+  function leafIcon(){ return `<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 18c7.5-1.5 12-7 12-14 0 0-9 0-12 8"/><path d="M6 18c1.8-2.4 4.1-4.7 7-7"/></svg>`; }
+  function birdSvg(){ return `<svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#197f7a"/><stop offset="1" stop-color="#48b1a3"/></linearGradient></defs><circle cx="60" cy="60" r="31" fill="url(#g1)"/><circle cx="42" cy="48" r="18" fill="#4ec0af"/><ellipse cx="67" cy="64" rx="28" ry="24" fill="url(#g1)"/><circle cx="50" cy="49" r="3.8" fill="#173c41"/><path d="M40 64c4 8 20 8 24 0" stroke="#ffffff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".85"/><path d="M31 55 18 50l14-7Z" fill="#efb676"/><path d="M87 57c11 2 16 10 15 18-8-6-12-7-19-7" fill="#0e5c63" opacity=".55"/><path d="M68 91c6 5 14 7 20 7-5 3-15 4-23 1" fill="#efb676" opacity=".9"/></svg>`; }
+
+  function introScreen(){
+    return `
+      ${header()}
+      <div class="panel">
+        <section class="hero">
+          <div class="kicker">Prototype éco-prescription</div>
+          <h1 class="title">Une notice interactive pour réfléchir à ses prescriptions.</h1>
+          <p class="lead">Chaque question apparaît sur une fiche de type notice. Les réponses sont intégrées dans une plaquette de médicaments : on appuie sur les alvéoles pour choisir une option. Le parcours reste identique pour tous les répondants afin de préserver les comparaisons entre profils.</p>
+          <div class="hero-flex">
+            <div>
+              <div class="guide-bubble">Bonjour, je suis votre petit guide. On garde <strong>genre</strong> et <strong>tranche d’âge</strong> dans le profil, mais sans changer les questions selon les personnes.</div>
+              <div class="actions" style="margin-top:16px"><button class="btn primary" id="startBtn">Ouvrir la notice</button></div>
+            </div>
+            <div class="box-scene">
+              <div class="notice-flyer"></div>
+              <div class="medicine-box">
+                <div class="box-title">ÉCO<br>PRESCRIPTION</div>
+                <div class="box-sub">Soins, prévention et bon usage</div>
+                <div class="box-pill"></div>
+                <div class="box-leaf">❧</div>
+              </div>
+              <div class="guide-bird">${birdSvg()}</div>
+            </div>
+          </div>
+          <div class="meta-cards">
+            <div class="meta-card"><b>10</b>questions fixes</div>
+            <div class="meta-card"><b>5–7 min</b>sur mobile</div>
+            <div class="meta-card"><b>0 envoi</b>dans ce proto</div>
+          </div>
+        </section>
+        <p class="footer-note">Version de démonstration mobile first · animations CSS/SVG intégrées · données stockées seulement dans ce navigateur.</p>
+      </div>`;
+  }
+
+  function profileScreen(){
+    return `
+      ${header('Étape profil')}
+      <div class="panel">
+        <section class="card">
+          <div class="kicker">Profil répondant</div>
+          <h2 class="section-title">Quelques informations de cadrage</h2>
+          <p class="small-lead">Ces informations servent à l’analyse statistique et comparative. Elles ne modifient pas le questionnaire dans ce prototype.</p>
+          <div class="field-grid">
+            <div class="field"><label for="profession">Profession</label><select id="profession"><option value="">Sélectionnez...</option>${['Médecin','Pharmacien·ne','Infirmier·ère','Sage-femme','Chirurgien·ne-dentiste','Masseur-kinésithérapeute','Autre profession de santé'].map(x=>`<option ${state.profile.profession===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+            <div class="field"><label for="exercice">Mode principal d’exercice</label><select id="exercice"><option value="">Sélectionnez...</option>${['Cabinet individuel','Cabinet de groupe / MSP','En établissement','Principalement à domicile','Exercice mixte'].map(x=>`<option ${state.profile.exercice===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+            <div class="field"><label for="ageRange">Tranche d’âge</label><select id="ageRange"><option value="">Sélectionnez...</option>${AGE_RANGES.map(x=>`<option ${state.profile.ageRange===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+            <div class="field"><label for="gender">Genre</label><select id="gender"><option value="">Sélectionnez...</option>${GENDERS.map(x=>`<option ${state.profile.gender===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>
+          </div>
+          <div class="guide-row">
+            <div class="guide-mini">${birdSvg()}</div>
+            <div class="guide-bubble">Le même jeu de questions est présenté à tout le monde. Cela limite les biais si vous souhaitez comparer les réponses selon l’âge, le genre ou le cadre d’exercice.</div>
+          </div>
+          <div class="bottom-actions">
+            <button class="btn secondary" id="backIntro">Retour</button>
+            <button class="btn primary" id="goQuestions">Commencer</button>
+          </div>
+        </section>
+        <p class="footer-note">Pas de personnalisation conditionnelle des items dans cette version.</p>
+      </div>`;
+  }
+
+  function questionScreen(){
+    const q = QUESTIONS[state.idx];
+    const options = q.options === 'frequency' ? FREQUENCY : q.options;
+    const answer = state.answers[q.id];
+    const colsClass = options.length === 1 ? 'cols-1' : options.length === 3 ? 'cols-3' : '';
+    return `
+      ${header(`Question ${state.idx+1}/${QUESTIONS.length}`)}
+      <div class="panel">
+        <section class="card question-stage">
+          <div class="progress-wrap">
+            <div class="progress-top"><span>${esc(q.theme)}</span><span>${pct()} % complété</span></div>
+            <div class="track"><div style="width:${pct()}%"></div></div>
+          </div>
+          <div class="question-layout">
+            <div>
+              <div class="guide-row" style="margin-bottom:12px">
+                <div class="guide-mini">${birdSvg()}</div>
+                <div class="guide-bubble">Même animation, même logique d’écran : la notice en haut, la plaquette de réponses en bas.</div>
+              </div>
+              <div class="notice-card">
+                <div class="notice-top">
+                  <span class="notice-badge">${esc(q.badge)}</span>
+                  <span class="notice-page">Fiche · p. ${q.page}</span>
+                </div>
+                <h2 class="notice-title">${esc(q.title)}</h2>
+                <p class="notice-sub">${esc(q.sub)}</p>
+                <div class="notice-tip">Touchez une alvéole pour répondre</div>
+                <div class="notice-deco"></div>
+              </div>
+              ${state.showFeedback ? `
+                <div class="feedback-card">
+                  <div class="feedback-head">
+                    <div class="feedback-icon">✓</div>
+                    <div><h3 class="feedback-title">${esc(q.feedbackTitle)}</h3></div>
+                  </div>
+                  <p>${esc(q.feedback)}</p>
+                  <p class="micro" style="margin-top:10px">Référence : fiche « Soins et prescriptions », p. ${q.page}. <a href="${PDF}#page=${q.page}" target="_blank" rel="noopener">Ouvrir la page</a></p>
+                </div>` : ''}
+            </div>
+            <div class="blister-block">
+              <div class="blister-caption"><span>Plaquette de réponses</span><span>${options.length} option(s)</span></div>
+              <div class="blister"><div class="alveoli ${colsClass}">${options.map((opt,i)=>`
+                <div class="alveole"><button class="alveole-btn ${answer===opt.value?'selected':''} ${state.showFeedback?'disabled':''}" type="button" data-value="${esc(opt.value)}">
+                  <div><div>${esc(opt.label)}</div>${opt.hint?`<small>${esc(opt.hint)}</small>`:''}</div>
+                </button></div>`).join('')}</div></div>
+            </div>
+          </div>
+          <div class="bottom-actions">
+            <button class="btn secondary" id="prevBtn">${state.idx===0?'Profil':'Précédent'}</button>
+            <button class="btn primary" id="nextBtn" ${answer===undefined?'disabled':''}>${state.showFeedback ? (state.idx===QUESTIONS.length-1?'Voir la synthèse':'Question suivante') : 'Valider ma réponse'}</button>
+          </div>
+        </section>
+        <p class="footer-note">Le contenu est présenté dans un format visuel stable pour limiter la charge cognitive sur mobile.</p>
+      </div>`;
+  }
+
+  function resultsScreen(){
+    const answered = QUESTIONS.filter(q => state.answers[q.id] !== undefined);
+    const knowledge = QUESTIONS.filter(q => q.correct);
+    const correct = knowledge.filter(q => state.answers[q.id] === q.correct).length;
+    const lower = QUESTIONS.filter(q => q.options === 'frequency' && ['rarement','jamais'].includes(state.answers[q.id]));
+    return `
+      ${header('Synthèse')}
+      <div class="panel">
+        <section class="card">
+          <div class="kicker">Bilan rapide</div>
+          <h2 class="section-title">Merci pour vos réponses</h2>
+          <p class="small-lead">Le prototype ne cherche pas à établir un score de performance global. Il distingue simplement les items de connaissance et les pratiques déclarées.</p>
+          <div class="result-stats">
+            <div class="stat"><strong>${answered.length}/${QUESTIONS.length}</strong><span>questions renseignées</span></div>
+            <div class="stat"><strong>${correct}/${knowledge.length}</strong><span>items de connaissance conformes</span></div>
+          </div>
+          <h3 class="section-title" style="font-size:1.15rem;margin-top:2px">Pistes à discuter</h3>
+          <ul class="result-list">${(lower.length?lower:QUESTIONS.filter(q=>q.options==='frequency').slice(0,3)).map(q=>`<li><b>${esc(q.theme)}</b>${esc(q.feedback)}</li>`).join('')}</ul>
+          <div class="result-note">Les variables de profil (profession, mode d’exercice, tranche d’âge, genre) sont conservées pour l’analyse, mais les questions restent identiques pour préserver la comparabilité des réponses.</div>
+          <div class="bottom-actions">
+            <button class="btn primary" id="csvBtn">Exporter CSV</button>
+            <button class="btn ghost" id="jsonBtn">Exporter JSON</button>
+            <button class="btn secondary" id="restartBtn">Recommencer</button>
+          </div>
+          <p class="micro">Prototype local, sans envoi serveur. En production, l’export pourrait être remplacé par un POST HTTP vers l’infrastructure choisie.</p>
+        </section>
+        <p class="footer-note">Format pensé prioritairement pour smartphone puis étendu à desktop.</p>
+      </div>`;
+  }
+
+  function render(){
+    const screen = document.getElementById('screen');
+    if(state.stage === 'profile') screen.innerHTML = profileScreen();
+    else if(state.stage === 'question') screen.innerHTML = questionScreen();
+    else if(state.stage === 'result') screen.innerHTML = resultsScreen();
+    else screen.innerHTML = introScreen();
+    bind();
+  }
+
+  function bind(){
+    const byId = id => document.getElementById(id);
+    if(byId('startBtn')) byId('startBtn').onclick = () => { state.stage = 'profile'; save(); render(); };
+    if(byId('backIntro')) byId('backIntro').onclick = () => { state.stage = 'intro'; save(); render(); };
+    if(byId('goQuestions')) byId('goQuestions').onclick = () => {
+      const profession = byId('profession').value;
+      const exercice = byId('exercice').value;
+      const ageRange = byId('ageRange').value;
+      const gender = byId('gender').value;
+      if(!profession || !exercice || !ageRange || !gender){ alert('Merci de renseigner profession, mode d’exercice, tranche d’âge et genre.'); return; }
+      state.profile = {profession, exercice, ageRange, gender};
+      state.stage = 'question'; state.idx = 0; state.showFeedback = false; save(); render();
+    };
+    document.querySelectorAll('.alveole-btn').forEach(btn => btn.onclick = () => {
+      if(state.showFeedback) return;
+      const q = QUESTIONS[state.idx];
+      state.answers[q.id] = btn.dataset.value; save(); render();
+    });
+    if(byId('prevBtn')) byId('prevBtn').onclick = () => {
+      if(state.showFeedback){ state.showFeedback = false; save(); render(); return; }
+      if(state.idx === 0){ state.stage = 'profile'; } else { state.idx -= 1; }
+      save(); render();
+    };
+    if(byId('nextBtn')) byId('nextBtn').onclick = () => {
+      const q = QUESTIONS[state.idx];
+      if(state.answers[q.id] === undefined) return;
+      if(!state.showFeedback){ state.showFeedback = true; save(); render(); return; }
+      if(state.idx < QUESTIONS.length - 1){ state.idx += 1; state.showFeedback = false; }
+      else { state.stage = 'result'; state.showFeedback = false; }
+      save(); render();
+    };
+    if(byId('csvBtn')) byId('csvBtn').onclick = () => exportData('csv');
+    if(byId('jsonBtn')) byId('jsonBtn').onclick = () => exportData('json');
+    if(byId('restartBtn')) byId('restartBtn').onclick = () => {
+      if(confirm('Effacer les réponses locales et recommencer ?')){ state = defaultState(); save(); render(); }
+    };
+  }
+
+  function exportData(fmt){
+    let content='', name='', mime='';
+    if(fmt === 'json'){
+      content = JSON.stringify({module:'ecoprescription', profile:state.profile, answers:state.answers, exportedAt:new Date().toISOString()}, null, 2);
+      name = 'ecoprescription-mobile-first.json'; mime = 'application/json;charset=utf-8';
+    } else {
+      const rows = [['module','profession','exercice','tranche_age','genre','question_id','theme','reponse']];
+      QUESTIONS.forEach(q => { if(state.answers[q.id] !== undefined) rows.push(['ecoprescription', state.profile.profession, state.profile.exercice, state.profile.ageRange, state.profile.gender, q.id, q.theme, state.answers[q.id]]); });
+      content = '\ufeff' + rows.map(r => r.map(v => '"' + String(v).replaceAll('"','""') + '"').join(';')).join('\r\n');
+      name = 'ecoprescription-mobile-first.csv'; mime = 'text/csv;charset=utf-8';
+    }
+    const url = URL.createObjectURL(new Blob([content], {type:mime}));
+    const a = document.createElement('a'); a.href = url; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
